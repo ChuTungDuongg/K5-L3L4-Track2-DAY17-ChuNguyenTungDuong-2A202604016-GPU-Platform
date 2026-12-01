@@ -1,0 +1,11 @@
+{
+  "source": "bench_infer-batch64.json",
+  "gpu": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+  "valid": true,
+  "X_gpu_img_s": 1793.853897671197,
+  "batch": 64,
+  "p50_ms": 10.294449981302023,
+  "p95_ms": 12.166550004621968,
+  "T_cold_s": 0.27322289999574423,
+  "time": 1796121151.1503708
+}
