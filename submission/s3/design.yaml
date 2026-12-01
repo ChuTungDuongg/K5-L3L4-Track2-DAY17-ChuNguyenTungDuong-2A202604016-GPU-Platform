@@ -35,8 +35,8 @@ tiers:
     gpu: {type: NVIDIA L4, per_replica: 1, sharing: dedicated}
 evidence:
   from_s1:
-    X_gpu_img_s: 1793.853897671197
-    T_cold_s: 0.27322289999574423
+    X_gpu_img_s: 4753.423297442339
+    T_cold_s: 0.25604899995960295
   from_s2:
     queue_policy_p95_wait_s: 1
     cpu_policy_p95_wait_s: 131

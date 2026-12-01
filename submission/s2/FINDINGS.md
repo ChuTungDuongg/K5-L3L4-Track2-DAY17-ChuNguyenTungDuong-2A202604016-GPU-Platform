@@ -1,6 +1,6 @@
 # S2 · Kết quả CP3 và CP4
 
-Số liệu lấy từ các phép đo trên máy Windows của người làm bài. AI hỗ trợ tổng hợp bảng, tính hệ số Amdahl và soạn phần diễn giải.
+Học viên chạy các phép đo ban đầu trên Windows. Codex hỗ trợ tổng hợp bảng, tính hệ số Amdahl và biên tập phần diễn giải.
 
 ## Dự đoán và kết quả matrix
 
@@ -39,7 +39,7 @@ Tăng từ 4 lên 8 tiến trình chỉ tiết kiệm **44,3 ms**, khoảng **4,
 
 ## Autoscale theo CPU và hàng đợi
 
-Hai policy xử lý cùng 1.681 yêu cầu trên trace 1206. Cả hai lượt dùng thời gian khởi động 0,273 giây lấy từ tag `infer-batch64` của S1. Số liệu chi tiết nằm trong [lượt CPU](../../results/s2/autoscale_cpu_sim.json) và [lượt hàng đợi](../../results/s2/autoscale_queue_sim.json).
+Hai policy xử lý cùng 1.681 yêu cầu trên trace 1206. Cả hai lượt dùng thời gian khởi động 0,256 giây lấy từ tag `bf16-train-repeat` của S1. Số liệu chi tiết nằm trong [lượt CPU](../../results/s2/autoscale_cpu_sim.json) và [lượt hàng đợi](../../results/s2/autoscale_queue_sim.json).
 
 | Chỉ số | Theo CPU | Theo hàng đợi |
 |---|---:|---:|

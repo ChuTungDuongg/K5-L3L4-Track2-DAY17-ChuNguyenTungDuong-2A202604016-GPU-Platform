@@ -11,7 +11,7 @@ Mục tiêu p95 từ lúc cổng tiếp nhận ảnh đến lúc gửi quyết �
 ## 2. Nút thắt và bằng chứng từ bài lab
 
 <!-- evidence-start -->
-Lượt GPU **infer-batch64** trong S1 đạt **1.793,85 ảnh/s** với lô 64 ảnh. p95 của phép suy luận trên lô là 12,17 ms và thời gian khởi động là **0,273 giây**. Đây là phép đo ResNet-18 với CIFAR-10 trên RTX 3050 Laptop 4 GB, dùng làm mốc để ước lượng tầng GPU. Độ chính xác trên ảnh kiện hàng cần một tập đánh giá riêng. [Kết quả S1](../../results/s1.json)
+Lượt GPU **bf16-train-repeat** trong S1 đạt **4.753,42 ảnh/s** với lô 64 ảnh. p95 của phép suy luận trên lô là 9,79 ms và thời gian khởi động là **0,256 giây**. Đây là phép đo ResNet-18 với CIFAR-10 trên RTX 3050 Laptop 4 GB, dùng làm mốc để ước lượng tầng GPU. Độ chính xác trên ảnh kiện hàng cần một tập đánh giá riêng. [Kết quả S1](../../results/s1.json)
 
 Trong mô phỏng S2 trên cùng luồng tải và cùng thời gian khởi động, p95 chờ giảm từ **131 giây** với tín hiệu CPU xuống **1 giây** với tín hiệu hàng đợi. Kết quả này giải thích vì sao tầng suy luận cần theo dõi hàng đợi khi số việc chờ tăng. [Policy CPU](../../results/s2/autoscale_cpu_sim.json) · [Policy hàng đợi](../../results/s2/autoscale_queue_sim.json)
 <!-- evidence-end -->

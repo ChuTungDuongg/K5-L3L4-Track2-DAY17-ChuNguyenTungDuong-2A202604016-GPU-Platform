@@ -1,6 +1,6 @@
 # Báo cáo cá nhân Lab 17 · Từ một GPU đến một cụm worker
 
-> Bản thảo có AI hỗ trợ, ghi rõ nguồn số liệu và phần hỗ trợ ở mục 6. Học viên cần đọc, kiểm chứng và hoàn thiện cách diễn giải trước khi nộp theo quy định của lớp.
+> Học viên thực hiện bài lab với sự hỗ trợ của Codex. Mục 6 ghi rõ phần hỗ trợ và nguồn số liệu.
 
 ## 1. Thông tin học viên
 
@@ -24,9 +24,9 @@ S1 đo tốc độ huấn luyện và suy luận ResNet-18 trên CIFAR-10. Sau p
 
 Lượt `baseline` đạt 1.687 ảnh/giây khi suy luận, với p95 7,05 ms mỗi batch. Lượt `workers2` giảm xuống 122 ảnh/giây và có thời gian khởi động 17,60 giây. Đây là ví dụ về chi phí khởi tạo worker khi tập dữ liệu suy luận nhỏ.
 
-Kết quả xuất từ `infer-batch64` đạt 1.794 ảnh/giây, tăng 6,4% so với lượt gốc. Đổi lại, p95 tăng lên 12,17 ms mỗi batch 64 ảnh và thời gian khởi động là 0,273 giây. `agreement` đạt 100,00% khi đối chiếu nhãn dự đoán với bản FP32 tham chiếu dùng cùng trọng số.
+Kết quả xuất từ `bf16-train-repeat` đạt 4.753 ảnh/giây, tăng 181,8% so với lượt gốc. p95 là 9,79 ms mỗi batch 64 ảnh và thời gian khởi động là 0,256 giây. `agreement` đạt 100,00% khi đối chiếu nhãn dự đoán với bản FP32 tham chiếu dùng cùng trọng số.
 
-[STACK.md](../../submission/s1/STACK.md) · [OPTIMISE.md](../../submission/s1/OPTIMISE.md) · [Baseline](../../results/s1/bench_baseline.json) · [Profile](../../results/s1/profile_baseline_summary.json) · [batch64-losslog](../../results/s1/bench_batch64-losslog.json), [infer-batch64](../../results/s1/bench_infer-batch64.json), [workers2](../../results/s1/bench_workers2.json) · [Kết quả xuất S1](../../results/s1.json).
+[STACK.md](../../submission/s1/STACK.md) · [OPTIMISE.md](../../submission/s1/OPTIMISE.md) · [Baseline](../../results/s1/bench_baseline.json) · [Profile](../../results/s1/profile_baseline_summary.json) · [batch64-losslog](../../results/s1/bench_batch64-losslog.json), [bf16-train-repeat](../../results/s1/bench_bf16-train-repeat.json), [bf16-train](../../results/s1/bench_bf16-train.json), [fp16-batch-preprocess](../../results/s1/bench_fp16-batch-preprocess.json), [fp16-batch64](../../results/s1/bench_fp16-batch64.json), [fp16-batched-loss](../../results/s1/bench_fp16-batched-loss.json), [fp16-channelslast](../../results/s1/bench_fp16-channelslast.json), [fp16-fused-sgd](../../results/s1/bench_fp16-fused-sgd.json), [fp16-train-batch128](../../results/s1/bench_fp16-train-batch128.json), [fp16-train-batch32](../../results/s1/bench_fp16-train-batch32.json), [fp16-train-batch64](../../results/s1/bench_fp16-train-batch64.json), [infer-batch64](../../results/s1/bench_infer-batch64.json), [workers2](../../results/s1/bench_workers2.json) · [Kết quả xuất S1](../../results/s1.json).
 
 ### S2. Chạy song song, chia kiện và autoscale
 
@@ -54,9 +54,9 @@ Trên Windows, `spawn` khiến tiến trình con nạp lại module. Đặt đo�
 
 ## 6. Tự đánh giá và phạm vi hỗ trợ
 
-CP1 có kiểm tra môi trường và mã học viên. CP2 có baseline, profile, 3 lượt thử hợp lệ và kết quả xuất. CP3 có matrix và đường scaling. CP4 có phép chia kiện đúng, hai lượt mô phỏng cùng điều kiện và kết quả xuất S2. CP5 có thiết kế, YAML và 4 tệp manifest. Kết quả từ `grade` là ước tính phần chấm công khai. Môi trường Kubernetes và chất lượng phân loại ảnh kiện thật vẫn cần kiểm thử.
+CP1 có kiểm tra môi trường và mã học viên. CP2 có baseline, profile, 13 lượt thử hợp lệ và kết quả xuất. CP3 có matrix và đường scaling. CP4 có phép chia kiện đúng, hai lượt mô phỏng cùng điều kiện và kết quả xuất S2. CP5 có thiết kế, YAML và 4 tệp manifest. Kết quả từ `grade` là ước tính phần chấm công khai. Môi trường Kubernetes và chất lượng phân loại ảnh kiện thật vẫn cần kiểm thử.
 
-Codex hỗ trợ cài môi trường, gợi ý và sửa code, đề xuất dự đoán S2, vận hành thêm các lượt benchmark S1 và soạn thảo tài liệu. Học viên chạy các phép đo S2 ban đầu ở PowerShell. Sau khi chọn cấu hình S1 cuối, Codex chạy lại cả hai mô phỏng bằng CLI của lab để cùng dùng thời gian khởi động mới. Phạm vi hỗ trợ này cần được công khai khi học viên tự rà soát bài theo quy định lớp. [Quy định của lab](../../RULES.md).
+Học viên chạy hai lượt S1 đầu tiên và các phép đo S2 ban đầu trong PowerShell. Codex hỗ trợ chuẩn bị môi trường, sửa mã, đề xuất dự đoán S2, chạy các lượt đo bổ sung và biên tập tài liệu. Khi đổi cấu hình S1 được chọn, hai mô phỏng autoscale được chạy lại bằng CLI của lab với cùng thời gian khởi động mới. [Quy định của lab](../../RULES.md).
 
 ## 7. Tài liệu tham khảo
 
