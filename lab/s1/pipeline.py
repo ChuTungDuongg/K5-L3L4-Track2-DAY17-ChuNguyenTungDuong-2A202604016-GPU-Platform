@@ -81,18 +81,19 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
     scaler = torch.amp.GradScaler("cuda", enabled=mixed_precision)
     losses = []
     for step, (x, y) in enumerate(loader):
-        x = x.to(device=device, memory_format=torch.channels_last)
-        y = y.to(device)
+        x = x.to(device=device, memory_format=torch.channels_last, non_blocking=True)
+        y = y.to(device, non_blocking=True)
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=mixed_precision):
             loss = F.cross_entropy(model(x), y)
         opt.zero_grad()
         scaler.scale(loss).backward()
         scaler.step(opt)
         scaler.update()
-        losses.append(loss.item())
+        losses.append(loss.detach())
         if step % 100 == 0:
-            print(f"  step {step:4d}  loss {np.mean(losses[-100:]):.3f}")
-    return losses
+            mean_loss = torch.stack(losses[-100:]).mean().item()
+            print(f"  step {step:4d}  loss {mean_loss:.3f}")
+    return torch.stack(losses).cpu().tolist() if losses else []
 
 
 def prepare_for_inference(model, device):
