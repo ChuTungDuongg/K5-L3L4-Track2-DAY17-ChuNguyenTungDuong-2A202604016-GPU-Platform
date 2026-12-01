@@ -1,0 +1,35 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: parcel-inference
+  namespace: logix-vision
+spec:
+  scaleTargetRef:
+    name: parcel-inference
+  pollingInterval: 5
+  minReplicaCount: 2
+  maxReplicaCount: 3
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+        scaleDown:
+          stabilizationWindowSeconds: 120
+  triggers:
+    - type: prometheus
+      name: waiting-images
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        query: 'sum(logix_parcel_queue_depth{queue="inference"})'
+        threshold: "32"
+        ignoreNullValues: "false"
+    - type: prometheus
+      name: input-rate
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        query: 'sum(rate(logix_parcel_enqueued_total{queue="inference"}[1m]))'
+        threshold: "780"
+        ignoreNullValues: "false"

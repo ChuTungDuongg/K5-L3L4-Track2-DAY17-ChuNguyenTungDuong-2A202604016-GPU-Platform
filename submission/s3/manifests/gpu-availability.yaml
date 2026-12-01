@@ -1,0 +1,19 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: parcel-inference
+  namespace: logix-vision
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: parcel-inference
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: parcel-gpu
+  namespace: logix-vision
+spec:
+  hard:
+    requests.nvidia.com/gpu: "3"

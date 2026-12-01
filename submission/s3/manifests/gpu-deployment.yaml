@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-inference
+  namespace: logix-vision
+spec:
+  selector:
+    matchLabels:
+      app: parcel-inference
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+  template:
+    metadata:
+      labels:
+        app: parcel-inference
+    spec:
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+        logix.vn/gpu-class: l4
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: parcel-inference
+              topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: parcel-inference
+      containers:
+        - name: inference
+          image: registry.example.com/logix/parcel-classifier:v1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MODEL_PATH
+              value: /opt/models/parcel-resnet18.pt
+            - name: MODEL_VERSION
+              value: "1.0.0"
+            - name: MAX_BATCH_SIZE
+              value: "64"
+            - name: MAX_BATCH_WAIT_MS
+              value: "10"
+            - name: INFERENCE_QUEUE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: parcel-inference-queue
+                  key: url
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+            limits:
+              memory: 6Gi
+              nvidia.com/gpu: 1
+          startupProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3

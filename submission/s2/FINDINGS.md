@@ -1,4 +1,4 @@
-# S2 — Kết quả CP3
+# S2 · Kết quả CP3 và CP4
 
 Số liệu lấy từ các phép đo trên máy Windows của người làm bài. AI hỗ trợ tổng hợp bảng, tính hệ số Amdahl và soạn phần diễn giải.
 
@@ -52,4 +52,4 @@ Hai policy xử lý cùng 1.681 yêu cầu trên trace 1206. Cả hai lượt d�
 
 Trong mô phỏng, một worker bận hết công suất chỉ dùng 15% CPU vì tác vụ dành phần lớn thời gian để chờ I/O. Ngưỡng của policy CPU là 60%, nên policy giữ một worker cả khi hàng đợi tăng. Policy hàng đợi dùng số yêu cầu đang chờ và tốc độ tăng của hàng đợi để dự kiến số worker cần có khi worker mới sẵn sàng. Khi hàng đợi trống đủ lâu, policy giảm số worker theo từng bước.
 
-Trên trace này, policy hàng đợi dùng thêm 57,3% worker-giây. Thời gian chờ giảm đủ để chi phí mô phỏng thấp hơn 98,4%. Chi phí này bằng tổng worker-giây cộng 0,2 lần tổng số giây yêu cầu chờ vượt SLO. Khi thời gian khởi động tăng, worker mới cần nhiều thời gian hơn để xử lý hàng đợi và kết quả có thể thay đổi.
+Trên trace này, policy hàng đợi dùng thêm 57,3% worker-giây. Thời gian chờ giảm đủ để chi phí mô phỏng thấp hơn 98,4%. Chi phí này bằng tổng worker-giây cộng 0,2 lần tổng phần thời gian chờ vượt quá 2 giây của từng yêu cầu. Khi thời gian khởi động tăng, worker mới cần nhiều thời gian hơn để xử lý hàng đợi và kết quả có thể thay đổi.

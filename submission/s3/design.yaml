@@ -1,0 +1,60 @@
+app:
+  name: "LogiX-VN: Phân loại ảnh kiện hàng"
+  one_line: "Phân loại ảnh tại 100 trạm, trả nhãn để hỗ trợ điều phối hoặc đưa kiện sang kiểm tra thủ công."
+load:
+  peak_rps: 1800
+  peak_to_avg: 4
+  slo_p95_ms: 200
+  assumption_why: "Giả định 100 trạm gửi tối đa 18 ảnh/s mỗi trạm trong 4 giờ cao điểm và trung bình 180 yêu cầu/s toàn hệ thống trong 20 giờ còn lại. Mục tiêu p95 là 200 ms để trạm giữ nhịp xử lý."
+tiers:
+  - name: parcel-ingest
+    kind: Deployment
+    bound: cpu
+    load_share: 1.0
+    per_replica_rps: 300
+    target_util: 0.7
+    replicas_peak: 9
+    replicas_min: 3
+    latency_s: 0.020
+    in_flight: 36
+    cold_start_s: 1.5
+    scale_signal: concurrency
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: parcel-inference
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 1200
+    target_util: 0.65
+    replicas_peak: 3
+    replicas_min: 2
+    latency_s: 0.040
+    in_flight: 72
+    cold_start_s: 30
+    scale_signal: queue_depth
+    gpu: {type: NVIDIA L4, per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1:
+    X_gpu_img_s: 1793.853897671197
+    T_cold_s: 0.27322289999574423
+  from_s2:
+    queue_policy_p95_wait_s: 1
+    cpu_policy_p95_wait_s: 131
+cost:
+  gpu_hour_usd: 0.35
+  gpu_hours_per_day_min: 48
+  gpu_hours_per_day_peak: 72
+  usd_per_1k_requests: 0.000468107
+failure_modes:
+  - what: "Camera bẩn hoặc mất nét khiến số ảnh bị từ chối tăng theo trạm."
+    detect: "Theo dõi tỷ lệ ảnh nhòe, ảnh hỏng và nhãn có độ tin cậy thấp theo camera."
+    respond: "Chuyển luồng ảnh của trạm lỗi sang kiểm tra thủ công, yêu cầu vệ sinh camera và tiếp tục nhận ảnh từ các trạm khác."
+  - what: "Nhiều trạm đồng loạt gửi ảnh khiến hàng đợi vượt ngân sách độ trễ."
+    detect: "Theo dõi tuổi yêu cầu chờ lâu nhất, p95 của yêu cầu từ đầu đến cuối và số pod GPU đã sẵn sàng."
+    respond: "Giữ ba pod sẵn sàng quanh giờ cao điểm và trả 429 với luồng vượt tải, kèm thời gian thử lại và khóa chống trùng."
+  - what: "Pod GPU mới không nạp được mô hình hoặc phiên bản mô hình không khớp."
+    detect: "Kiểm tra /readyz, lỗi tải mô hình, phiên bản thực tế và tỷ lệ khởi động lại của pod."
+    respond: "Loại pod lỗi khỏi đường xử lý, dừng rollout và phục hồi bản mô hình gần nhất đã qua kiểm tra."
+  - what: "Mất một GPU node trong lúc nhiều trạm đang phân loại."
+    detect: "Theo dõi GPU exporter, số pod Ready và tuổi hàng đợi theo vùng."
+    respond: "Điều phối sang pod còn sẵn sàng, ưu tiên trạm đang vận hành và chuyển sang chế độ giữ ảnh hoặc kiểm tra thủ công nếu quá hạn."
