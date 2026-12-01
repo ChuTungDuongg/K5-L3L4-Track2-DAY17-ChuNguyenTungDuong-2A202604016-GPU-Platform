@@ -23,7 +23,7 @@ import torchvision
 from lab.common import DATA
 
 IMAGE_SIZE = 64          # the camera crop size used at the sorting station
-BATCH_SIZE = 64
+BATCH_SIZE = 128
 INFER_BATCH = 64
 NUM_WORKERS = 0
 MEAN = np.array([0.491, 0.482, 0.447], dtype=np.float32).reshape(1, 3, 1, 1)
