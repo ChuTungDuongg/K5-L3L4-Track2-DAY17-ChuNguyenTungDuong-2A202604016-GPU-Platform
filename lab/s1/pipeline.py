@@ -19,8 +19,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import torchvision
-import torchvision.transforms as T
-from PIL import Image
 
 from lab.common import DATA
 
@@ -28,21 +26,33 @@ IMAGE_SIZE = 64          # the camera crop size used at the sorting station
 BATCH_SIZE = 16
 INFER_BATCH = 64
 NUM_WORKERS = 0
-MEAN, STD = (0.491, 0.482, 0.447), (0.247, 0.243, 0.262)
+MEAN = np.array([0.491, 0.482, 0.447], dtype=np.float32).reshape(1, 3, 1, 1)
+STD = np.array([0.247, 0.243, 0.262], dtype=np.float32).reshape(1, 3, 1, 1)
 
 
 class ParcelImages(torch.utils.data.Dataset):
     def __init__(self, split: str):
         d = np.load(DATA / "cifar10k.npz")
         self.x, self.y = d[f"x_{split}"], d[f"y_{split}"]
-        self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
 
     def __len__(self):
         return len(self.y)
 
     def __getitem__(self, i):
-        img = Image.fromarray(self.x[i]).resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
-        return self.tf(img), int(self.y[i])
+        return self.x[i], int(self.y[i])
+
+
+def collate_images(samples):
+    images, labels = zip(*samples)
+    batch = torch.from_numpy(np.stack(images)).permute(0, 3, 1, 2)
+    # Resize while pixels are bytes, then normalize every image in the batch.
+    resized = F.interpolate(batch, size=(IMAGE_SIZE, IMAGE_SIZE), mode="bilinear",
+                            align_corners=False, antialias=True)
+    pixels = resized.numpy().astype(np.float32)
+    pixels /= 255.0
+    pixels -= MEAN
+    pixels /= STD
+    return torch.from_numpy(pixels), torch.tensor(labels)
 
 
 def build_model() -> torch.nn.Module:
@@ -56,12 +66,12 @@ def make_optimizer(model):
 
 def train_loader():
     return torch.utils.data.DataLoader(ParcelImages("train"), batch_size=BATCH_SIZE,
-                                       shuffle=True, num_workers=NUM_WORKERS)
+                                       shuffle=True, num_workers=NUM_WORKERS, collate_fn=collate_images)
 
 
 def infer_loader():
     return torch.utils.data.DataLoader(ParcelImages("test"), batch_size=INFER_BATCH,
-                                       shuffle=False, num_workers=NUM_WORKERS)
+                                       shuffle=False, num_workers=NUM_WORKERS, collate_fn=collate_images)
 
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:
