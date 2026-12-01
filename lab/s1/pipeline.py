@@ -23,7 +23,7 @@ import torchvision
 from lab.common import DATA
 
 IMAGE_SIZE = 64          # the camera crop size used at the sorting station
-BATCH_SIZE = 128
+BATCH_SIZE = 64
 INFER_BATCH = 64
 NUM_WORKERS = 0
 MEAN = np.array([0.491, 0.482, 0.447], dtype=np.float32).reshape(1, 3, 1, 1)
@@ -78,12 +78,15 @@ def infer_loader():
 def train_one_epoch(model, opt, loader, device) -> list[float]:
     model.train()
     mixed_precision = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=mixed_precision)
+    dtype = torch.float16
+    if mixed_precision and torch.cuda.is_bf16_supported(including_emulation=False):
+        dtype = torch.bfloat16
+    scaler = torch.amp.GradScaler("cuda", enabled=mixed_precision and dtype == torch.float16)
     losses = []
     for step, (x, y) in enumerate(loader):
         x = x.to(device=device, memory_format=torch.channels_last, non_blocking=True)
         y = y.to(device, non_blocking=True)
-        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=mixed_precision):
+        with torch.autocast(device_type=device.type, dtype=dtype, enabled=mixed_precision):
             loss = F.cross_entropy(model(x), y)
         opt.zero_grad()
         scaler.scale(loss).backward()
