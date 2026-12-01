@@ -1,0 +1,21 @@
+# Hệ số ước lượng trước khi đo, do AI đề xuất từ mã nguồn cho 8 worker.
+# Giả định các executor đã hoàn thiện. Mốc 1.0 là tốc độ chạy tuần tự.
+n_workers: 8
+
+w1_route_cost:
+  threads: 0.9
+  processes: 2.8
+  async: 1.0
+  why: "GIL giới hạn threads khi tính bằng Python thuần, processes chia được việc cho nhiều lõi dù có chi phí khởi tạo, còn async chạy các phép tính đồng bộ lần lượt."
+
+w2_checksum:
+  threads: 4.0
+  processes: 2.8
+  async: 1.0
+  why: "Hàm SHA-256 nhả GIL khi băm từng khối lớn nên threads có thể chạy song song, processes tốn thêm chi phí khởi tạo, còn async gọi hàm băm đồng bộ."
+
+w3_remote_call:
+  threads: 7.0
+  processes: 4.5
+  async: 7.5
+  why: "Threads và async có thể chồng thời gian chờ phản hồi của nhiều yêu cầu, còn processes tốn thêm chi phí mở các tiến trình trên Windows."
